@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abbos & Qosim</title>
+    <style>
+        :root { --gold: #c5a059; --bg: #050505; --card: #111; }
+        body { margin: 0; background: var(--bg); color: white; font-family: sans-serif; padding: 15px; }
+        
+        header { text-align: center; padding: 25px 0; border-bottom: 1px solid var(--gold); }
+        h1 { color: var(--gold); margin: 0; font-family: serif; letter-spacing: 2px; }
+
+        .btn-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0; }
+        .action-btn { background: var(--card); border: 1px solid var(--gold); color: var(--gold); padding: 15px; border-radius: 10px; cursor: pointer; font-weight: bold; text-align: center; }
+
+        .status-box { background: var(--card); border-left: 4px solid var(--gold); padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .quote { font-style: italic; color: #ccc; font-size: 0.85rem; margin-bottom: 8px; border-bottom: 1px solid #222; padding-bottom: 5px; }
+
+        /* SHERLAR RO'YXATI */
+        .poem-card { background: rgba(197, 160, 89, 0.05); border: 1px solid #333; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+        .poem-text { color: #eee; line-height: 1.6; white-space: pre-line; font-style: italic; font-size: 0.95rem; }
+        .poem-date { color: var(--gold); font-size: 0.7rem; margin-top: 10px; display: block; text-align: right; }
+
+        #gallery-page { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 1000; padding: 20px; overflow-y: auto; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px; }
+        .img-card { width: 100%; height: 180px; border: 1px solid #333; border-radius: 8px; object-fit: cover; }
+
+        #admin-modal { display: none; position: fixed; top: 20%; left: 50%; transform: translateX(-50%); background: #1a1a1a; border: 2px solid var(--gold); padding: 20px; border-radius: 10px; z-index: 2000; width: 85%; }
+        input, textarea { width: 93%; padding: 10px; margin: 10px 0; background: #000; border: 1px solid var(--gold); color: white; border-radius: 5px; }
+        .save-btn { background: var(--gold); color: black; border: none; padding: 12px; width: 100%; font-weight: bold; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ABBOS & QOSIM</h1>
+</header>
+
+<div class="btn-box">
+    <div class="action-btn" onclick="toggleGallery(true)">📸 GALEREYA</div>
+    <div class="action-btn" onclick="openAdmin()">➕ QO'SHISH</div>
+</div>
+
+<div class="status-box">
+    <h3 style="color:var(--gold); margin-top:0; font-size:0.9rem;">DOIMIY HIKMATLAR</h3>
+    <div class="quote">"Do'stlik — ikki tanadagi bir jon."</div>
+    <div class="quote">"Sodiq do'st hayotning eng katta boyligi."</div>
+</div>
+
+<div id="poems-list"></div>
+
+<div id="gallery-page">
+    <button onclick="toggleGallery(false)" style="background:none; border:1px solid var(--gold); color:var(--gold); padding:10px; border-radius:5px; width:100%;">⬅ ORQAGA</button>
+    <div class="grid" id="photo-grid"></div>
+</div>
+
+<div id="admin-modal">
+    <h3 style="color:var(--gold); margin:0; text-align:center;">ADMIN PANEL</h3>
+    <input type="text" id="url-inp" placeholder="Rasm linki (ixtiyoriy)">
+    <textarea id="poem-inp" rows="4" placeholder="Sher yoki dil so'zlari..."></textarea>
+    <button class="save-btn" onclick="saveData()">SAQLASH</button>
+    <button onclick="closeAdmin()" style="background:none; border:none; color:gray; width:100%; margin-top:10px;">Bekor qilish</button>
+</div>
+
+<script>
+    function openAdmin() {
+        if(prompt("Parol:") === "777") document.getElementById('admin-modal').style.display = 'block';
+    }
+    function closeAdmin() { document.getElementById('admin-modal').style.display = 'none'; }
+
+    function saveData() {
+        let url = document.getElementById('url-inp').value;
+        let poem = document.getElementById('poem-inp').value;
+
+        if(url) {
+            let photos = JSON.parse(localStorage.getItem('bq_photos') || "[]");
+            photos.push(url);
+            localStorage.setItem('bq_photos', JSON.stringify(photos));
+        }
+        if(poem) {
+            let poems = JSON.parse(localStorage.getItem('bq_poems') || "[]");
+            poems.push({text: poem, date: new Date().toLocaleDateString()});
+            localStorage.setItem('bq_poems', JSON.stringify(poems));
+        }
+        location.reload();
+    }
+
+    window.onload = function() {
+        const pList = document.getElementById('poems-list');
+        const poems = JSON.parse(localStorage.getItem('bq_poems') || "[]");
+        poems.reverse().forEach(p => {
+            pList.innerHTML += `
+                <div class="poem-card">
+                    <div class="poem-text">${p.text}</div>
+                    <span class="poem-date">${p.date}</span>
+                </div>`;
+        });
+
+        const gGrid = document.getElementById('photo-grid');
+        const photos = JSON.parse(localStorage.getItem('bq_photos') || "[]");
+        photos.forEach(src => {
+            gGrid.innerHTML += `<img src="${src}" class="img-card" onerror="this.src='https://via.placeholder.com/300?text=Rasm+Xato'">`;
+        });
+    }
+
+    function toggleGallery(show) { document.getElementById('gallery-page').style.display = show ? 'block' : 'none'; }
+</script>
+
+</body>
+</html>
